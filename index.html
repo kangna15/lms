@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <nav id="navbar" class="hidden">
+        <div class="nav-brand">Library System</div>
+        <div class="nav-links">
+            <span id="nav-user-info"></span>
+            <button id="logout-btn" class="btn btn-outline" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div id="notification-area"></div>
+
+    <main class="container">
+        <!-- Landing View -->
+        <section id="landing-view" class="view active">
+            <div class="hero">
+                <h1>Welcome to the Library</h1>
+                <p>Manage your books and reading lists with ease.</p>
+                <div class="role-selection">
+                    <button class="btn btn-primary btn-large" onclick="showView('admin-login-view')">
+                        <i class="fas fa-user-shield"></i> Login as Admin
+                    </button>
+                    <button class="btn btn-secondary btn-large" onclick="showView('user-auth-view')">
+                        <i class="fas fa-user"></i> Login as User
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Login View -->
+        <section id="admin-login-view" class="view hidden">
+            <div class="auth-card">
+                <h2>Admin Login</h2>
+                <form id="admin-login-form" onsubmit="handleAdminLogin(event)">
+                    <div class="form-group">
+                        <label for="admin-username">Username</label>
+                        <input type="text" id="admin-username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="admin-password">Password</label>
+                        <input type="password" id="admin-password" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Login</button>
+                        <button type="button" class="btn btn-text" onclick="showView('landing-view')">Back</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- User Auth View (Login / Signup toggle) -->
+        <section id="user-auth-view" class="view hidden">
+            <div class="auth-card">
+                <div class="auth-tabs">
+                    <button class="tab active" onclick="switchAuthTab('login')">Login</button>
+                    <button class="tab" onclick="switchAuthTab('signup')">Sign Up</button>
+                </div>
+
+                <!-- User Login Form -->
+                <form id="user-login-form" class="auth-form active" onsubmit="handleUserLogin(event)">
+                    <div class="form-group">
+                        <label for="user-login-username">Username</label>
+                        <input type="text" id="user-login-username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="user-login-password">Password</label>
+                        <input type="password" id="user-login-password" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Login</button>
+                        <button type="button" class="btn btn-text" onclick="showView('landing-view')">Back</button>
+                    </div>
+                </form>
+
+                <!-- User Signup Form -->
+                <form id="user-signup-form" class="auth-form hidden" onsubmit="handleUserSignup(event)">
+                    <div class="form-group">
+                        <label for="user-signup-username">Username</label>
+                        <input type="text" id="user-signup-username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="user-signup-password">Password</label>
+                        <input type="password" id="user-signup-password" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Sign Up</button>
+                        <button type="button" class="btn btn-text" onclick="showView('landing-view')">Back</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Admin Dashboard View -->
+        <section id="admin-dashboard-view" class="view hidden">
+            <div class="dashboard-header">
+                <h2>Admin Dashboard</h2>
+            </div>
+
+            <div class="stats-container">
+                <div class="stat-card">
+                    <i class="fas fa-book"></i>
+                    <div class="stat-info">
+                        <h3>Total Books</h3>
+                        <p id="stat-total-books">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-book-reader"></i>
+                    <div class="stat-info">
+                        <h3>Borrowed Books</h3>
+                        <p id="stat-borrowed-books">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-check-circle"></i>
+                    <div class="stat-info">
+                        <h3>Available Books</h3>
+                        <p id="stat-available-books">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-content">
+                <div class="dashboard-sidebar">
+                    <div class="card">
+                        <h3 id="book-form-title">Add New Book</h3>
+                        <form id="book-form" onsubmit="handleBookSubmit(event)">
+                            <input type="hidden" id="book-id">
+                            <div class="form-group">
+                                <label for="book-title">Title</label>
+                                <input type="text" id="book-title" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="book-author">Author</label>
+                                <input type="text" id="book-author" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="book-category">Category</label>
+                                <select id="book-category" required>
+                                    <option value="" disabled selected>Select a category</option>
+                                    <option value="Science">Science</option>
+                                    <option value="Fiction">Fiction</option>
+                                    <option value="Non-Fiction">Non-Fiction</option>
+                                    <option value="History">History</option>
+                                    <option value="Technology">Technology</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="book-form-submit">Add Book</button>
+                            <button type="button" class="btn btn-secondary hidden" id="book-form-cancel"
+                                onclick="resetBookForm()">Cancel</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="dashboard-main">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>All Books</h3>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="admin-search" placeholder="Search title or author..."
+                                    onkeyup="filterAdminBooks()">
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="admin-books-table">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Author</th>
+                                        <th>Category</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h3>Borrowed Books Tracker</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="admin-borrowed-table">
+                                <thead>
+                                    <tr>
+                                        <th>Book Title</th>
+                                        <th>Borrower</th>
+                                        <th>Due Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- User Dashboard View -->
+        <section id="user-dashboard-view" class="view hidden">
+            <div class="dashboard-header">
+                <h2>User Dashboard</h2>
+                <div class="user-stats">
+                    <span class="badge" id="user-borrow-count">Borrowed: 0/3</span>
+                </div>
+            </div>
+
+            <div class="dashboard-content">
+                <div class="dashboard-main full-width">
+                    <div class="card mb-4" id="user-borrowed-section">
+                        <div class="card-header">
+                            <h3>My Borrowed Books</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="user-borrowed-table">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Author</th>
+                                        <th>Due Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Available Books</h3>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="user-search" placeholder="Search available books..."
+                                    onkeyup="filterUserBooks()">
+                            </div>
+                        </div>
+                        <div class="books-grid" id="user-books-grid">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Borrow Modal -->
+    <div id="borrow-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeBorrowModal()">&times;</span>
+            <h2>Borrow Book</h2>
+            <p id="borrow-book-title"></p>
+            <form id="borrow-form" onsubmit="confirmBorrow(event)">
+                <input type="hidden" id="borrow-book-id">
+                <div class="form-group">
+                    <label for="borrow-days">Borrow for (days):</label>
+                    <select id="borrow-days" required>
+                        <option value="7">1 Week (7 days)</option>
+                        <option value="14" selected>2 Weeks (14 days)</option>
+                        <option value="30">1 Month (30 days)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%">Confirm Borrow</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
